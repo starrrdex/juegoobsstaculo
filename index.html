@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Evita los Obstáculos</title>
+<style>
+  body {
+    margin: 0;
+    background: #eee;
+    overflow: hidden;
+    font-family: Arial;
+  }
+
+  #jugador {
+    width: 50px;
+    height: 50px;
+    background: blue;
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  #obstaculo {
+    width: 80px;
+    height: 50px;
+    background: black;
+    position: absolute;
+    top: -50px;
+    left: 50%;
+  }
+
+  #mensaje {
+    text-align: center;
+    font-size: 48px;
+    margin-top: 20px;
+  }
+</style>
+</head>
+<body>
+
+<div id="mensaje">Evita el obstáculo</div>
+<div id="jugador"></div>
+<div id="obstaculo"></div>
+
+<script>
+  const jugador = document.getElementById("jugador");
+  const obst = document.getElementById("obstaculo");
+
+  let posJugador = window.innerWidth / 2 - 25;
+  let posObst = Math.random() * (window.innerWidth - 40);
+  let topObst = -40;
+  let cayendo = true;
+
+  function moverJugador(e) {
+    if (e.key === "ArrowLeft") posJugador -= 20;
+    if (e.key === "ArrowRight") posJugador += 20;
+
+    posJugador = Math.max(0, Math.min(posJugador, window.innerWidth - 50));
+    jugador.style.left = posJugador + "px";
+  }
+
+  function caer() {
+    if (!cayendo) return;
+
+    topObst += 7;
+    obst.style.top = topObst + "px";
+    obst.style.left = posObst + "px";
+
+    const rectJ = jugador.getBoundingClientRect();
+    const rectO = obst.getBoundingClientRect();
+
+    if (
+      rectJ.left < rectO.right &&
+      rectJ.right > rectO.left &&
+      rectJ.top < rectO.bottom &&
+      rectJ.bottom > rectO.top
+    ) {
+      document.getElementById("mensaje").textContent = "Game Over";
+      cayendo = false;
+      return;
+    }
+
+    if (topObst > window.innerHeight) {
+      topObst = -40;
+      posObst = Math.random() * (window.innerWidth - 40);
+    }
+
+    requestAnimationFrame(caer);
+  }
+
+  document.addEventListener("keydown", moverJugador);
+  caer();
+</script>
+
+</body>
+</html>
